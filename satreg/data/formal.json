@@ -1,0 +1,210 @@
+{
+  "name": "formal-4bool-2enum",
+  "comment": "正式数据：4 个布尔属性 b1-b4 与两个三值枚举 e0/e1，5 个登记组、12 条约束、4 个查询。覆盖多跳继承的来源代际/出处链、硬约束与建议约束、撤回票三类裁决、最小规范赋值、四条合并冲突与同基数冲突集的编号序列决胜。",
+  "schema": {
+    "booleans": ["b1", "b2", "b3", "b4"],
+    "enums": {"e0": ["x", "y", "z"], "e1": ["p", "q", "r"]}
+  },
+  "groups": [
+    {
+      "id": "G0",
+      "parent": null,
+      "declared": {},
+      "defaults": {"b1": false, "e0": "y"}
+    },
+    {
+      "id": "G1",
+      "parent": "G0",
+      "declared": {"b2": true},
+      "defaults": {"b3": false, "e1": "r"}
+    },
+    {
+      "id": "G2",
+      "parent": "G1",
+      "declared": {"b1": true},
+      "defaults": {"b4": false, "b2": true}
+    },
+    {
+      "id": "G3",
+      "parent": "G2",
+      "declared": {},
+      "defaults": {"e0": "z", "b4": true, "b3": true}
+    },
+    {
+      "id": "G4",
+      "parent": "G0",
+      "declared": {"b1": true},
+      "defaults": {}
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "group": "G0",
+      "kind": "imp",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G0 发布：b1 为真则 e1 取 q（可继承蕴含）",
+      "formula": ["imp", ["lit", "b1", true], ["elit", "e1", "q"]]
+    },
+    {
+      "id": "c2",
+      "group": "G0",
+      "kind": "imp",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G0 发布：b1 为假则 e1 取 p（可继承蕴含）",
+      "formula": ["imp", ["lit", "b1", false], ["elit", "e1", "p"]]
+    },
+    {
+      "id": "c3",
+      "group": "G0",
+      "kind": "imp",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G0 发布：e0 不能取 x（可继承蕴含，参与 G3 四条合并冲突）",
+      "formula": ["not", ["elit", "e0", "x"]]
+    },
+    {
+      "id": "c4",
+      "group": "G1",
+      "kind": "imp",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G1 发布：e1 不能取 p（可继承蕴含，参与 G3 四条合并冲突）",
+      "formula": ["not", ["elit", "e1", "p"]]
+    },
+    {
+      "id": "c5",
+      "group": "G2",
+      "kind": "imp",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G2 发布：b2 为真则 b4 为真；Q2 中被本组撤回票撤下",
+      "formula": ["imp", ["lit", "b2", true], ["lit", "b4", true]]
+    },
+    {
+      "id": "c6",
+      "group": "G2",
+      "kind": "imp",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G2 发布：b3 为真且 e1 非 p 时 e0 必须取 x；需 c4 配合默认事实 D:b3 才会被触发，与 c3 构成四合并冲突",
+      "formula": ["imp", ["and", ["lit", "b3", true], ["not", ["elit", "e1", "p"]]], ["elit", "e0", "x"]]
+    },
+    {
+      "id": "c7",
+      "group": "G4",
+      "kind": "assert",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G4 本地：b1 必须为假，与显式事实 X:b1 冲突（决胜候选一）",
+      "formula": ["lit", "b1", false]
+    },
+    {
+      "id": "c8",
+      "group": "G4",
+      "kind": "assert",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G4 本地：b1 必须为假且 b2 必须为真；其 b1 部分与 X:b1 冲突（决胜候选二，编号更大）",
+      "formula": ["and", ["lit", "b1", false], ["lit", "b2", true]]
+    },
+    {
+      "id": "c9",
+      "group": "G0",
+      "kind": "imp",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G0 发布：b2 为真则 e0 不能取 z（可继承蕴含）",
+      "formula": ["imp", ["lit", "b2", true], ["not", ["elit", "e0", "z"]]]
+    },
+    {
+      "id": "c10",
+      "group": "G2",
+      "kind": "assert",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G2 本地断言：e1 必须取 q（不可继承）",
+      "formula": ["elit", "e1", "q"]
+    },
+    {
+      "id": "c11",
+      "group": "G0",
+      "kind": "imp",
+      "level": "advisory",
+      "gen": 1,
+      "comment": "G0 发布的建议级蕴含：b2 应为假；Q1 满足、Q2 违反，用于核对强制性",
+      "formula": ["lit", "b2", false]
+    },
+    {
+      "id": "c12",
+      "group": "G1",
+      "kind": "assert",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G1 本地断言：e1 取 p 或 r（不可继承，G1 本地满足）",
+      "formula": ["or", ["elit", "e1", "p"], ["elit", "e1", "r"]]
+    }
+  ],
+  "tickets": [
+    {
+      "id": "c4<G1>",
+      "group": "G2",
+      "comment": "跨组撤回：G2 持有的是 c4 的继承副本，出处组 G1，必须拒绝且实例保留"
+    },
+    {
+      "id": "c5",
+      "group": "G2",
+      "comment": "本组精确撤回 c5，撤下后 Q2 仍可满足"
+    },
+    {
+      "id": "c999",
+      "group": "G0",
+      "comment": "未知标识撤回票，必须拒绝"
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q1",
+      "group": "G0",
+      "expect": {
+        "result": "sat",
+        "canonical_assignment": {"b1": false, "b2": false, "b3": false, "b4": false, "e0": "y", "e1": "p"},
+        "advisory_violations": []
+      }
+    },
+    {
+      "id": "Q2",
+      "group": "G2",
+      "expect": {
+        "result": "sat",
+        "canonical_assignment": {"b1": true, "b2": true, "b3": false, "b4": false, "e0": "y", "e1": "q"},
+        "advisory_violations": ["c11<G0/G1>"]
+      }
+    },
+    {
+      "id": "Q3",
+      "group": "G3",
+      "expect": {
+        "result": "unsat",
+        "mus": ["c3<G0/G1/G2>", "c4<G1/G2>", "c6<G2>", "D:b3"],
+        "expect_pairwise_satisfiable": ["c3<G0/G1/G2>", "c4<G1/G2>", "c6<G2>", "D:b3"]
+      }
+    },
+    {
+      "id": "Q4",
+      "group": "G4",
+      "expect": {
+        "result": "unsat",
+        "mus": ["c7", "X:b1"],
+        "expect_alt_mus_same_size": ["c8", "X:b1"]
+      }
+    }
+  ],
+  "expect_tickets": [
+    {"id": "c4<G1>", "group": "G2", "status": "rejected"},
+    {"id": "c5", "group": "G2", "status": "withdrawn"},
+    {"id": "c999", "group": "G0", "status": "rejected"}
+  ]
+}

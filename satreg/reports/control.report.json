@@ -1,0 +1,341 @@
+{
+  "dataset": "control-3bool-1enum",
+  "schema": {
+    "booleans": [
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "enums": {
+      "e0": [
+        "x",
+        "y",
+        "z"
+      ]
+    }
+  },
+  "groups": {
+    "G1": {
+      "parent": null,
+      "declared": {
+        "b1": true
+      },
+      "defaults": {
+        "b2": false,
+        "e0": "y"
+      },
+      "effective_declaration": {
+        "b2": false,
+        "e0": "y",
+        "b1": true
+      }
+    },
+    "G2": {
+      "parent": "G1",
+      "declared": {},
+      "defaults": {
+        "b1": true,
+        "b3": false
+      },
+      "effective_declaration": {
+        "b1": true,
+        "b3": false
+      }
+    },
+    "G3": {
+      "parent": "G1",
+      "declared": {
+        "b1": true,
+        "b2": true,
+        "b3": true
+      },
+      "defaults": {},
+      "effective_declaration": {
+        "b1": true,
+        "b2": true,
+        "b3": true
+      }
+    }
+  },
+  "instances": {
+    "G1": [],
+    "G2": [
+      {
+        "id": "c4",
+        "formula": [
+          "elit",
+          "e0",
+          "x"
+        ],
+        "kind": "assert",
+        "level": "hard",
+        "scope": "G2",
+        "gen": 1,
+        "origin": "c4",
+        "origin_group": "G2",
+        "via": []
+      },
+      {
+        "id": "c5<G1>",
+        "formula": [
+          "imp",
+          [
+            "lit",
+            "b1",
+            true
+          ],
+          [
+            "not",
+            [
+              "elit",
+              "e0",
+              "x"
+            ]
+          ]
+        ],
+        "kind": "imp",
+        "level": "hard",
+        "scope": "G2",
+        "gen": 2,
+        "origin": "c5",
+        "origin_group": "G1",
+        "via": [
+          "G1"
+        ]
+      }
+    ],
+    "G3": [
+      {
+        "id": "c1",
+        "formula": [
+          "imp",
+          [
+            "lit",
+            "b1",
+            true
+          ],
+          [
+            "elit",
+            "e0",
+            "x"
+          ]
+        ],
+        "kind": "assert",
+        "level": "hard",
+        "scope": "G3",
+        "gen": 1,
+        "origin": "c1",
+        "origin_group": "G3",
+        "via": []
+      },
+      {
+        "id": "c2",
+        "formula": [
+          "imp",
+          [
+            "lit",
+            "b2",
+            true
+          ],
+          [
+            "not",
+            [
+              "elit",
+              "e0",
+              "x"
+            ]
+          ]
+        ],
+        "kind": "assert",
+        "level": "hard",
+        "scope": "G3",
+        "gen": 1,
+        "origin": "c2",
+        "origin_group": "G3",
+        "via": []
+      },
+      {
+        "id": "c3",
+        "formula": [
+          "and",
+          [
+            "lit",
+            "b1",
+            true
+          ],
+          [
+            "lit",
+            "b2",
+            true
+          ]
+        ],
+        "kind": "assert",
+        "level": "hard",
+        "scope": "G3",
+        "gen": 1,
+        "origin": "c3",
+        "origin_group": "G3",
+        "via": []
+      },
+      {
+        "id": "c5<G1>",
+        "formula": [
+          "imp",
+          [
+            "lit",
+            "b1",
+            true
+          ],
+          [
+            "not",
+            [
+              "elit",
+              "e0",
+              "x"
+            ]
+          ]
+        ],
+        "kind": "imp",
+        "level": "hard",
+        "scope": "G3",
+        "gen": 2,
+        "origin": "c5",
+        "origin_group": "G1",
+        "via": [
+          "G1"
+        ]
+      }
+    ]
+  },
+  "tickets": [
+    {
+      "id": "c5",
+      "group": "G2",
+      "status": "rejected",
+      "reason": "本组清单中不存在该精确标识的实例"
+    },
+    {
+      "id": "c5",
+      "group": "G1",
+      "status": "withdrawn",
+      "reason": "本组可撤约束，已精确撤下"
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q1",
+      "group": "G3",
+      "fact_ids": [
+        "X:b1",
+        "X:b2",
+        "X:b3"
+      ],
+      "hard_entry_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c5<G1>",
+        "X:b1",
+        "X:b2",
+        "X:b3"
+      ],
+      "advisory_entry_ids": [],
+      "result": "unsat",
+      "canonical_assignment": null,
+      "advisory_violations": null,
+      "mus": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "deletion_witnesses": {
+        "c1": {
+          "b1": true,
+          "b2": true,
+          "b3": false,
+          "e0": "y"
+        },
+        "c2": {
+          "b1": true,
+          "b2": true,
+          "b3": false,
+          "e0": "x"
+        },
+        "c3": {
+          "b1": false,
+          "b2": false,
+          "b3": false,
+          "e0": "x"
+        }
+      }
+    },
+    {
+      "id": "Q2",
+      "group": "G2",
+      "fact_ids": [
+        "D:b1",
+        "D:b3"
+      ],
+      "hard_entry_ids": [
+        "c4",
+        "c5<G1>",
+        "D:b1",
+        "D:b3"
+      ],
+      "advisory_entry_ids": [],
+      "result": "unsat",
+      "canonical_assignment": null,
+      "advisory_violations": null,
+      "mus": [
+        "c4",
+        "c5<G1>",
+        "D:b1"
+      ],
+      "deletion_witnesses": {
+        "c4": {
+          "b1": true,
+          "b2": false,
+          "b3": false,
+          "e0": "y"
+        },
+        "c5<G1>": {
+          "b1": true,
+          "b2": false,
+          "b3": false,
+          "e0": "x"
+        },
+        "D:b1": {
+          "b1": false,
+          "b2": false,
+          "b3": false,
+          "e0": "x"
+        }
+      }
+    },
+    {
+      "id": "Q3",
+      "group": "G1",
+      "fact_ids": [
+        "X:b1",
+        "D:b2",
+        "D:e0"
+      ],
+      "hard_entry_ids": [
+        "X:b1",
+        "D:b2",
+        "D:e0"
+      ],
+      "advisory_entry_ids": [],
+      "result": "sat",
+      "canonical_assignment": {
+        "b1": true,
+        "b2": false,
+        "b3": false,
+        "e0": "y"
+      },
+      "advisory_violations": [],
+      "mus": null,
+      "deletion_witnesses": null
+    }
+  ]
+}

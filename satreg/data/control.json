@@ -1,0 +1,119 @@
+{
+  "name": "control-3bool-1enum",
+  "comment": "对照数据：三个布尔属性 b1/b2/b3 与一个三值枚举 e0。覆盖 (1) 三条合并才冲突（两两可满足）；(2) 跨组撤回失败、旁系/下游快照副本保留；(3) 默认值与继承蕴含的相互作用。",
+  "schema": {
+    "booleans": ["b1", "b2", "b3"],
+    "enums": {"e0": ["x", "y", "z"]}
+  },
+  "groups": [
+    {
+      "id": "G1",
+      "parent": null,
+      "declared": {"b1": true},
+      "defaults": {"b2": false, "e0": "y"}
+    },
+    {
+      "id": "G2",
+      "parent": "G1",
+      "declared": {},
+      "defaults": {"b1": true, "b3": false}
+    },
+    {
+      "id": "G3",
+      "parent": "G1",
+      "declared": {"b1": true, "b2": true, "b3": true},
+      "defaults": {}
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c1",
+      "group": "G3",
+      "kind": "assert",
+      "level": "hard",
+      "gen": 1,
+      "comment": "b1 为真则 e0 必须取 x",
+      "formula": ["imp", ["lit", "b1", true], ["elit", "e0", "x"]]
+    },
+    {
+      "id": "c2",
+      "group": "G3",
+      "kind": "assert",
+      "level": "hard",
+      "gen": 1,
+      "comment": "b2 为真则 e0 必须不取 x",
+      "formula": ["imp", ["lit", "b2", true], ["not", ["elit", "e0", "x"]]]
+    },
+    {
+      "id": "c3",
+      "group": "G3",
+      "kind": "assert",
+      "level": "hard",
+      "gen": 1,
+      "comment": "强制 b1 与 b2 同时为真；c1/c2/c3 两两可满足，三条合并才冲突",
+      "formula": ["and", ["lit", "b1", true], ["lit", "b2", true]]
+    },
+    {
+      "id": "c4",
+      "group": "G2",
+      "kind": "assert",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G2 本地硬性断言：e0 必须取 x",
+      "formula": ["elit", "e0", "x"]
+    },
+    {
+      "id": "c5",
+      "group": "G1",
+      "kind": "imp",
+      "level": "hard",
+      "gen": 1,
+      "comment": "G1 发布的可继承蕴含：b1 为真时 e0 不能取 x",
+      "formula": ["imp", ["lit", "b1", true], ["not", ["elit", "e0", "x"]]]
+    }
+  ],
+  "tickets": [
+    {
+      "id": "c5",
+      "group": "G2",
+      "comment": "跨组撤回：c5 出处组是 G1，G2 只持有继承副本，必须拒绝"
+    },
+    {
+      "id": "c5",
+      "group": "G1",
+      "comment": "本组撤回成功；G2 的快照副本应原样保留，Q2 仍然冲突"
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q1",
+      "group": "G3",
+      "expect": {
+        "result": "unsat",
+        "mus": ["c1", "c2", "c3"],
+        "expect_pairwise_satisfiable": ["c1", "c2", "c3"]
+      }
+    },
+    {
+      "id": "Q2",
+      "group": "G2",
+      "expect": {
+        "result": "unsat",
+        "mus": ["c4", "c5<G1>", "D:b1"],
+        "expect_tickets": [
+          {"id": "c5", "group": "G2", "status": "rejected"},
+          {"id": "c5", "group": "G1", "status": "withdrawn"}
+        ]
+      }
+    },
+    {
+      "id": "Q3",
+      "group": "G1",
+      "expect": {
+        "result": "sat",
+        "canonical_assignment": {"b1": true, "b2": false, "b3": false, "e0": "y"},
+        "expect_facts": ["X:b1", "D:b2", "D:e0"]
+      }
+    }
+  ]
+}
